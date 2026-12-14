@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { unitLabel } from "@/lib/units";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import type { TransitionItemRow } from "@/lib/transition/types";
@@ -15,7 +16,7 @@ function toRow(item: {
   status: string;
   createdAt: Date;
   updatedAt: Date;
-  unit?: { abbr: string } | null;
+  unit?: { abbr: string; abbrPlural: string | null } | null;
 }): TransitionItemRow {
   return {
     id: item.id,
@@ -25,7 +26,7 @@ function toRow(item: {
     comment: item.comment,
     quantity: item.quantity,
     unitId: item.unitId,
-    unitAbbr: item.unit?.abbr ?? null,
+    unitAbbr: unitLabel(item.quantity, item.unit),
     aisleId: item.aisleId,
     status: item.status as "TODO" | "DONE",
     createdAt: item.createdAt.toISOString(),
@@ -81,7 +82,7 @@ export async function GET(request: NextRequest) {
     const items = await prisma.transitionItem.findMany({
       where,
       orderBy: { createdAt: "asc" },
-      include: { unit: { select: { abbr: true } } },
+      include: { unit: { select: { abbr: true, abbrPlural: true } } },
     });
 
     return NextResponse.json(items.map(toRow), { status: 200 });

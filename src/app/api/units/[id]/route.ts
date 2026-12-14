@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 const patchSchema = z.object({
   name: z.string().min(1).optional(),
   abbr: z.string().min(1).optional(),
+  abbrPlural: z.string().trim().nullish().transform((v) => (v === undefined ? undefined : v || null)),
 });
 
 export async function PATCH(
@@ -25,7 +26,7 @@ export async function PATCH(
       return NextResponse.json({ error: "Unité introuvable" }, { status: 404 });
     }
 
-    const { name, abbr } = parsed.data;
+    const { name, abbr, abbrPlural } = parsed.data;
 
     if (abbr && abbr !== unit.abbr) {
       const conflict = await prisma.unit.findUnique({
@@ -38,8 +39,8 @@ export async function PATCH(
 
     const updated = await prisma.unit.update({
       where: { id },
-      data: { name: name ?? unit.name, abbr: abbr ?? unit.abbr },
-      select: { id: true, name: true, abbr: true },
+      data: { name: name ?? unit.name, abbr: abbr ?? unit.abbr, abbrPlural },
+      select: { id: true, name: true, abbr: true, abbrPlural: true },
     });
 
     return NextResponse.json(updated);

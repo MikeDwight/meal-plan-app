@@ -12,6 +12,7 @@ export default async function UnitsPage() {
       id: true,
       name: true,
       abbr: true,
+      abbrPlural: true,
       _count: {
         select: {
           ingredientsDefault: true,
@@ -29,6 +30,7 @@ export default async function UnitsPage() {
     id: u.id,
     name: u.name,
     abbr: u.abbr,
+    abbrPlural: u.abbrPlural,
     usageCount:
       u._count.ingredientsDefault +
       u._count.recipeIngredients +

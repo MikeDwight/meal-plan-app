@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { unitLabel } from "@/lib/units";
 import { prisma } from "@/lib/prisma";
 import type {
   GetShoppingListResponse,
@@ -33,7 +34,7 @@ export async function GET(request: NextRequest) {
     const rawItems = await prisma.shoppingItem.findMany({
       where,
       include: {
-        unit: { select: { abbr: true } },
+        unit: { select: { abbr: true, abbrPlural: true } },
         aisle: { select: { name: true, sortOrder: true } },
       },
       orderBy: [
@@ -49,7 +50,7 @@ export async function GET(request: NextRequest) {
       comment: item.comment,
       quantity: item.quantity,
       unitId: item.unitId,
-      unitAbbr: item.unit?.abbr ?? null,
+      unitAbbr: unitLabel(item.quantity, item.unit),
       aisleId: item.aisleId,
       aisleName: item.aisle?.name ?? null,
       aisleSortOrder: item.aisle?.sortOrder ?? null,

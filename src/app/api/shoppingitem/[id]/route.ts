@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { unitLabel } from "@/lib/units";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import type { ShoppingItemRow } from "@/lib/shoppinglist/types";
@@ -76,7 +77,7 @@ export async function PATCH(
       where: { id },
       data: updateData,
       include: {
-        unit: { select: { abbr: true } },
+        unit: { select: { abbr: true, abbrPlural: true } },
         aisle: { select: { name: true, sortOrder: true } },
       },
     });
@@ -88,7 +89,7 @@ export async function PATCH(
       comment: updated.comment,
       quantity: updated.quantity,
       unitId: updated.unitId,
-      unitAbbr: updated.unit?.abbr ?? null,
+      unitAbbr: unitLabel(updated.quantity, updated.unit),
       aisleId: updated.aisleId,
       aisleName: updated.aisle?.name ?? null,
       aisleSortOrder: updated.aisle?.sortOrder ?? null,

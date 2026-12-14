@@ -1,4 +1,5 @@
 import { Decimal } from "@prisma/client/runtime/library";
+import { unitLabel } from "@/lib/units";
 import { prisma } from "@/lib/prisma";
 import type {
   BuildShoppingListRequest,
@@ -358,7 +359,7 @@ export async function buildShoppingList(
       archivedAt: null,
     },
     include: {
-      unit: { select: { abbr: true } },
+      unit: { select: { abbr: true, abbrPlural: true } },
       aisle: { select: { name: true, sortOrder: true } },
     },
     orderBy: [
@@ -374,7 +375,7 @@ export async function buildShoppingList(
     comment: item.comment,
     quantity: item.quantity,
     unitId: item.unitId,
-    unitAbbr: item.unit?.abbr ?? null,
+    unitAbbr: unitLabel(item.quantity, item.unit),
     aisleId: item.aisleId,
     aisleName: item.aisle?.name ?? null,
     aisleSortOrder: item.aisle?.sortOrder ?? null,

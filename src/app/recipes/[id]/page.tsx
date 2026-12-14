@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { unitLabel } from "@/lib/units";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getTagStyle } from "@/lib/tag-colors";
@@ -59,7 +60,7 @@ export default async function RecipeDetailPage({
       ingredients: {
         include: {
           ingredient: { select: { name: true } },
-          unit: { select: { abbr: true, name: true } },
+          unit: { select: { abbr: true, abbrPlural: true, name: true } },
         },
       },
     },
@@ -173,7 +174,7 @@ export default async function RecipeDetailPage({
           <div style={{ display: "flex", flexDirection: "column", gap: "0.625rem" }}>
             {sortedIngredients.map((ri) => {
               const qty = ri.quantity != null ? String(ri.quantity) : null;
-              const unit = ri.unit?.abbr ?? ri.unit?.name ?? null;
+              const unit = unitLabel(ri.quantity, ri.unit) ?? ri.unit?.name ?? null;
               return (
                 <div
                   key={ri.id}

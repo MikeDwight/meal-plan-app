@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { unitLabel } from "@/lib/units";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 
@@ -30,7 +31,7 @@ export async function PATCH(
       },
       include: {
         ingredient: { select: { name: true } },
-        unit: { select: { abbr: true } },
+        unit: { select: { abbr: true, abbrPlural: true } },
       },
     });
 
@@ -40,7 +41,7 @@ export async function PATCH(
       ingredientName: item.ingredient.name,
       quantity: Number(item.quantity),
       unitId: item.unitId,
-      unitAbbr: item.unit?.abbr ?? null,
+      unitAbbr: unitLabel(item.quantity, item.unit),
     });
   } catch (error) {
     console.error("Unexpected error in PATCH /api/pantry/[id]:", error);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { unitLabel } from "@/lib/units";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
       where: { householdId },
       include: {
         ingredient: { select: { name: true } },
-        unit: { select: { abbr: true } },
+        unit: { select: { abbr: true, abbrPlural: true } },
       },
       orderBy: { ingredient: { name: "asc" } },
     });
@@ -32,7 +33,7 @@ export async function GET(request: NextRequest) {
         ingredientName: item.ingredient.name,
         quantity: Number(item.quantity),
         unitId: item.unitId,
-        unitAbbr: item.unit?.abbr ?? null,
+        unitAbbr: unitLabel(item.quantity, item.unit),
       }))
     );
   } catch (error) {
@@ -84,7 +85,7 @@ export async function POST(request: NextRequest) {
       data: { householdId, ingredientId, quantity, unitId: unitId ?? null },
       include: {
         ingredient: { select: { name: true } },
-        unit: { select: { abbr: true } },
+        unit: { select: { abbr: true, abbrPlural: true } },
       },
     });
 
@@ -95,7 +96,7 @@ export async function POST(request: NextRequest) {
         ingredientName: item.ingredient.name,
         quantity: Number(item.quantity),
         unitId: item.unitId,
-        unitAbbr: item.unit?.abbr ?? null,
+        unitAbbr: unitLabel(item.quantity, item.unit),
       },
       { status: 201 }
     );

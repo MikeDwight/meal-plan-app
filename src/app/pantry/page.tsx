@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { unitLabel } from "@/lib/units";
 import { PantryClient } from "./pantry-client";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ export default async function PantryPage() {
       where: { householdId: HOUSEHOLD_ID },
       include: {
         ingredient: { select: { name: true } },
-        unit: { select: { abbr: true } },
+        unit: { select: { abbr: true, abbrPlural: true } },
       },
       orderBy: { ingredient: { name: "asc" } },
     }),
@@ -27,7 +28,7 @@ export default async function PantryPage() {
     ingredientName: item.ingredient.name,
     quantity: Number(item.quantity),
     unitId: item.unitId,
-    unitAbbr: item.unit?.abbr ?? null,
+    unitAbbr: unitLabel(item.quantity, item.unit),
   }));
 
   const serializedUnits = units.map((u) => ({

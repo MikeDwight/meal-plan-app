@@ -6,6 +6,7 @@ interface UnitRow {
   id: string;
   name: string;
   abbr: string;
+  abbrPlural: string | null;
   usageCount: number;
 }
 
@@ -14,6 +15,7 @@ export function UnitsClient({ initialUnits }: { initialUnits: UnitRow[] }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editAbbr, setEditAbbr] = useState("");
+  const [editPlural, setEditPlural] = useState("");
   const [saving, setSaving] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -23,6 +25,7 @@ export function UnitsClient({ initialUnits }: { initialUnits: UnitRow[] }) {
     setEditingId(unit.id);
     setEditName(unit.name);
     setEditAbbr(unit.abbr);
+    setEditPlural(unit.abbrPlural ?? "");
     setEditError(null);
   }
 
@@ -42,12 +45,12 @@ export function UnitsClient({ initialUnits }: { initialUnits: UnitRow[] }) {
       const res = await fetch(`/api/units/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: editName.trim(), abbr: editAbbr.trim() }),
+        body: JSON.stringify({ name: editName.trim(), abbr: editAbbr.trim(), abbrPlural: editPlural.trim() }),
       });
       const data = await res.json();
       if (!res.ok) { setEditError(data.error ?? `Erreur ${res.status}`); return; }
       setUnits((prev) =>
-        prev.map((u) => (u.id === id ? { ...u, name: data.name, abbr: data.abbr } : u))
+        prev.map((u) => (u.id === id ? { ...u, name: data.name, abbr: data.abbr, abbrPlural: data.abbrPlural } : u))
           .sort((a, b) => a.abbr.localeCompare(b.abbr, "fr"))
       );
       setEditingId(null);
@@ -100,7 +103,7 @@ export function UnitsClient({ initialUnits }: { initialUnits: UnitRow[] }) {
       <div style={{ background: "#fff", borderRadius: "0.75rem", overflow: "hidden", boxShadow: "0 4px 20px -2px rgba(71,235,191,0.1)", border: "1px solid rgba(71,235,191,0.08)" }}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr auto", gap: "1rem", padding: "0.75rem 1.5rem", background: "rgba(71,235,191,0.06)", fontSize: "0.65rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#94a3b8" }}>
           <div>Nom</div>
-          <div>Abréviation</div>
+          <div>Abréviation · pluriel</div>
           <div>Utilisée</div>
           <div />
         </div>
@@ -112,7 +115,7 @@ export function UnitsClient({ initialUnits }: { initialUnits: UnitRow[] }) {
         {units.map((unit, idx) =>
           editingId === unit.id ? (
             <div key={unit.id} style={{ padding: "1rem 1.5rem", background: "rgba(71,235,191,0.07)", borderLeft: "4px solid #47ebbf", borderTop: idx > 0 ? "1px solid rgba(71,235,191,0.1)" : "none" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.625rem", marginBottom: "0.75rem" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.625rem", marginBottom: "0.75rem" }}>
                 <div>
                   <label style={{ display: "block", fontSize: "0.65rem", fontWeight: 700, textTransform: "uppercase", color: "#94a3b8", marginBottom: "0.25rem", letterSpacing: "0.06em" }}>Nom</label>
                   <input type="text" value={editName} onChange={(e) => setEditName(e.target.value)} style={baseInputStyle} autoFocus />
@@ -120,6 +123,11 @@ export function UnitsClient({ initialUnits }: { initialUnits: UnitRow[] }) {
                 <div>
                   <label style={{ display: "block", fontSize: "0.65rem", fontWeight: 700, textTransform: "uppercase", color: "#94a3b8", marginBottom: "0.25rem", letterSpacing: "0.06em" }}>Abréviation</label>
                   <input type="text" value={editAbbr} onChange={(e) => setEditAbbr(e.target.value)} style={baseInputStyle} />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: "0.65rem", fontWeight: 700, textTransform: "uppercase", color: "#94a3b8", marginBottom: "0.25rem", letterSpacing: "0.06em" }}>Pluriel (≥ 2)</label>
+                  <input type="text" value={editPlural} onChange={(e) => setEditPlural(e.target.value)}
+                    placeholder={/^[a-zà-ÿ]+$/i.test(editAbbr.trim()) ? `ex : ${editAbbr.trim()}s` : "invariable"} style={baseInputStyle} />
                 </div>
               </div>
               {editError && <p style={{ color: "#b91c1c", fontSize: "0.8rem", margin: "0 0 0.5rem" }}>{editError}</p>}
@@ -141,7 +149,9 @@ export function UnitsClient({ initialUnits }: { initialUnits: UnitRow[] }) {
               onMouseOut={(e) => (e.currentTarget.style.background = "transparent")}
             >
               <div style={{ fontWeight: 600, color: "#1e293b", fontSize: "0.9rem" }}>{unit.name}</div>
-              <div style={{ fontSize: "0.875rem", color: "#475569", fontFamily: "monospace" }}>{unit.abbr}</div>
+              <div style={{ fontSize: "0.875rem", color: "#475569", fontFamily: "monospace" }}>
+                {unit.abbr}{unit.abbrPlural && <span style={{ color: "#94a3b8" }}> · {unit.abbrPlural}</span>}
+              </div>
               <div style={{ fontSize: "0.8rem", color: unit.usageCount > 0 ? "#64748b" : "#cbd5e1" }}>
                 {unit.usageCount > 0 ? `${unit.usageCount} usage${unit.usageCount > 1 ? "s" : ""}` : "—"}
               </div>
