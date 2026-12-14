@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useSortTags, useTagStyle } from "../components/tag-colors";
+import { useTagStyle } from "../components/tag-colors";
+import { sortTagNames } from "@/lib/tag-colors";
 import type { GetPoolResponse, PoolRecipeResponse } from "@/app/api/mealplan/pool/route";
 
 interface PoolSectionProps {
@@ -18,7 +19,6 @@ export function PoolSection({
 }: PoolSectionProps) {
   const router = useRouter();
   const getTagColor = useTagStyle();
-  const sortTags = useSortTags();
   const [recipes, setRecipes] = useState<PoolRecipeResponse[]>([]);
   const [count, setCount] = useState(5);
   const [loading, setLoading] = useState(false);
@@ -239,7 +239,7 @@ export function PoolSection({
 
                 {recipe.tags.length > 0 && (
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "0.25rem" }}>
-                    {sortTags(recipe.tags).slice(0, 2).map((tag) => {
+                    {sortTagNames(recipe.tags).slice(0, 2).map((tag) => {
                       const { bg, text } = getTagColor(tag);
                       return (
                         <span

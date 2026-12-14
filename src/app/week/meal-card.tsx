@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { useSortTags, useTagStyle } from "../components/tag-colors";
+import { useTagStyle } from "../components/tag-colors";
+import { sortTagNames } from "@/lib/tag-colors";
 
 
 interface MealCardProps {
@@ -16,7 +17,6 @@ interface MealCardProps {
 
 export function MealCard({ position, recipe, weekStart, onReplace, onDelete, isDeleting }: MealCardProps) {
   const getTagColor = useTagStyle();
-  const sortTags = useSortTags();
   const [menuOpen, setMenuOpen] = useState(false);
   const from = encodeURIComponent(`/week?weekStart=${weekStart}`);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -87,7 +87,7 @@ export function MealCard({ position, recipe, weekStart, onReplace, onDelete, isD
 
         {recipe.tags.length > 0 && (
           <div style={{ display: "flex", gap: "0.375rem", flexWrap: "wrap" }}>
-            {sortTags(recipe.tags).map((tag) => {
+            {sortTagNames(recipe.tags).map((tag) => {
               const { bg, text } = getTagColor(tag);
               return (
                 <span

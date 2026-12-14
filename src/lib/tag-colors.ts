@@ -18,6 +18,10 @@ export function getTagStyle(color: string | null | undefined) {
   return TAG_COLORS[(color ?? "gray") as TagColor] ?? TAG_COLORS.gray;
 }
 
+export function sortTagNames(names: string[]) {
+  return [...names].sort((a, b) => a.localeCompare(b, "fr"));
+}
+
 export function randomTagColor(): TagColor {
   const choices = TAG_COLOR_NAMES.filter((c) => c !== "gray");
   return choices[Math.floor(Math.random() * choices.length)];
