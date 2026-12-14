@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 const HOUSEHOLD_ID = "home-household";
 
@@ -25,6 +25,9 @@ export function AislesClient({ initialAisles }: { initialAisles: AisleRow[] }) {
   const [newName, setNewName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const rowRefs = useRef(new Map<string, HTMLDivElement>());
+  const orderBefore = useRef<AisleRow[]>([]);
 
   function applyOrder(list: { id: string; name: string }[]) {
     setAisles((prev) => list.map((a) => ({ id: a.id, name: a.name, usageCount: prev.find((p) => p.id === a.id)?.usageCount ?? 0 })));
@@ -48,6 +51,54 @@ export function AislesClient({ initialAisles }: { initialAisles: AisleRow[] }) {
       return false;
     } finally {
       setBusy(false);
+    }
+  }
+
+  function onDragStart(e: React.PointerEvent, id: string) {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    orderBefore.current = aisles;
+    setDragId(id);
+    setError(null);
+  }
+
+  function onDragMove(e: React.PointerEvent) {
+    if (!dragId) return;
+    const y = e.clientY;
+    setAisles((prev) => {
+      const from = prev.findIndex((a) => a.id === dragId);
+      const to = prev.filter((a) => {
+        if (a.id === dragId) return false;
+        const r = rowRefs.current.get(a.id)?.getBoundingClientRect();
+        return r ? r.top + r.height / 2 < y : false;
+      }).length;
+      if (from === to) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      return next;
+    });
+  }
+
+  async function onDragEnd() {
+    if (!dragId) return;
+    setDragId(null);
+    const before = orderBefore.current;
+    if (before.every((a, i) => a.id === aisles[i]?.id)) return;
+    try {
+      const res = await fetch("/api/aisles", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ householdId: HOUSEHOLD_ID, ids: aisles.map((a) => a.id) }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setError(data?.error ?? `Erreur ${res.status}`);
+        setAisles(before);
+      }
+    } catch {
+      setError("Erreur réseau.");
+      setAisles(before);
     }
   }
 
@@ -100,7 +151,7 @@ export function AislesClient({ initialAisles }: { initialAisles: AisleRow[] }) {
       <div style={{ padding: "2rem 0 1.25rem" }}>
         <h1 style={{ margin: 0, fontSize: "1.75rem", fontWeight: 700, color: "#0f172a" }}>Rayons</h1>
         <p style={{ margin: "0.25rem 0 0", fontSize: "0.8rem", color: "#94a3b8" }}>
-          {aisles.length} rayon{aisles.length !== 1 ? "s" : ""} · l&apos;ordre ici est celui de la liste de courses
+          {aisles.length} rayon{aisles.length !== 1 ? "s" : ""} · glisser ⋮⋮ pour changer l&apos;ordre de la liste de courses
         </p>
       </div>
 
@@ -128,17 +179,17 @@ export function AislesClient({ initialAisles }: { initialAisles: AisleRow[] }) {
 
         {aisles.map((aisle, idx) => (
           <div key={aisle.id}
-            style={{ display: "flex", gap: "0.75rem", padding: "0.875rem 1rem", alignItems: "center", borderTop: idx > 0 ? "1px solid rgba(71,235,191,0.07)" : "none", background: editingId === aisle.id ? "rgba(71,235,191,0.07)" : "transparent" }}>
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              <button type="button" aria-label="Monter" disabled={busy || idx === 0} onClick={() => patch(aisle.id, { move: "up" })}
-                style={{ ...linkBtn, color: idx === 0 ? "#e2e8f0" : "#94a3b8" }}>
-                <span className="material-symbols-outlined" style={{ fontSize: "1.1rem" }}>keyboard_arrow_up</span>
-              </button>
-              <button type="button" aria-label="Descendre" disabled={busy || idx === aisles.length - 1} onClick={() => patch(aisle.id, { move: "down" })}
-                style={{ ...linkBtn, color: idx === aisles.length - 1 ? "#e2e8f0" : "#94a3b8" }}>
-                <span className="material-symbols-outlined" style={{ fontSize: "1.1rem" }}>keyboard_arrow_down</span>
-              </button>
-            </div>
+            ref={(el) => { if (el) rowRefs.current.set(aisle.id, el); else rowRefs.current.delete(aisle.id); }}
+            style={{ display: "flex", gap: "0.75rem", padding: "0.875rem 1rem", alignItems: "center", borderTop: idx > 0 ? "1px solid rgba(71,235,191,0.07)" : "none", background: dragId === aisle.id ? "rgba(71,235,191,0.15)" : editingId === aisle.id ? "rgba(71,235,191,0.07)" : "#fff", boxShadow: dragId === aisle.id ? "0 4px 16px rgba(15,23,42,0.12)" : "none", position: "relative", zIndex: dragId === aisle.id ? 1 : 0 }}>
+            <span
+              className="material-symbols-outlined"
+              aria-label="Déplacer"
+              onPointerDown={(e) => onDragStart(e, aisle.id)}
+              onPointerMove={onDragMove}
+              onPointerUp={onDragEnd}
+              onPointerCancel={onDragEnd}
+              style={{ fontSize: "1.25rem", color: dragId === aisle.id ? "#0f766e" : "#94a3b8", cursor: dragId ? "grabbing" : "grab", touchAction: "none", userSelect: "none", padding: "0.25rem" }}
+            >drag_indicator</span>
 
             {editingId === aisle.id ? (
               <>

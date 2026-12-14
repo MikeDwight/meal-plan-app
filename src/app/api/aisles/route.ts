@@ -63,3 +63,34 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
+
+const reorderSchema = z.object({
+  householdId: z.string().min(1),
+  ids: z.array(z.string().min(1)).min(1),
+});
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const parsed = reorderSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Données invalides" }, { status: 400 });
+    }
+    const { householdId, ids } = parsed.data;
+
+    const existing = await prisma.aisle.findMany({ where: { householdId }, select: { id: true } });
+    const known = new Set(existing.map((a) => a.id));
+    if (ids.length !== known.size || new Set(ids).size !== ids.length || !ids.every((id) => known.has(id))) {
+      return NextResponse.json({ error: "La liste des rayons a changé, rechargez la page" }, { status: 409 });
+    }
+
+    await prisma.$transaction([
+      ...ids.map((id, i) => prisma.aisle.update({ where: { id }, data: { sortOrder: -(i + 1) } })),
+      ...ids.map((id, i) => prisma.aisle.update({ where: { id }, data: { sortOrder: i + 1 } })),
+    ]);
+
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Unexpected error in PATCH /api/aisles:", error);
+    return NextResponse.json({ error: "Erreur interne" }, { status: 500 });
+  }
+}

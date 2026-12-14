@@ -18,10 +18,11 @@ function groupByAisle(items: ShoppingItemRow[]) {
     groups.set(aisle, list);
   }
 
+  const orderOf = (aisle: string) => groups.get(aisle)![0].aisleSortOrder ?? Number.MAX_SAFE_INTEGER;
   const sortedKeys = [...groups.keys()].sort((a, b) => {
     if (a === NO_AISLE) return 1;
     if (b === NO_AISLE) return -1;
-    return a.localeCompare(b, "fr");
+    return orderOf(a) - orderOf(b) || a.localeCompare(b, "fr");
   });
 
   return sortedKeys.map((aisle) => {

@@ -3,8 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 
 const patchSchema = z.object({
-  name: z.string().trim().min(1).optional(),
-  move: z.enum(["up", "down"]).optional(),
+  name: z.string().trim().min(1),
 });
 
 export async function PATCH(
@@ -23,9 +22,9 @@ export async function PATCH(
       return NextResponse.json({ error: "Rayon introuvable" }, { status: 404 });
     }
 
-    const { name, move } = parsed.data;
+    const { name } = parsed.data;
 
-    if (name && name !== aisle.name) {
+    if (name !== aisle.name) {
       const conflict = await prisma.aisle.findUnique({
         where: { householdId_name: { householdId: aisle.householdId, name } },
       });
@@ -33,23 +32,6 @@ export async function PATCH(
         return NextResponse.json({ error: `Le rayon « ${name} » existe déjà` }, { status: 409 });
       }
       await prisma.aisle.update({ where: { id }, data: { name } });
-    }
-
-    if (move) {
-      const neighbor = await prisma.aisle.findFirst({
-        where: {
-          householdId: aisle.householdId,
-          sortOrder: move === "up" ? { lt: aisle.sortOrder } : { gt: aisle.sortOrder },
-        },
-        orderBy: { sortOrder: move === "up" ? "desc" : "asc" },
-      });
-      if (neighbor) {
-        await prisma.$transaction([
-          prisma.aisle.update({ where: { id }, data: { sortOrder: -1 } }),
-          prisma.aisle.update({ where: { id: neighbor.id }, data: { sortOrder: aisle.sortOrder } }),
-          prisma.aisle.update({ where: { id }, data: { sortOrder: neighbor.sortOrder } }),
-        ]);
-      }
     }
 
     const aisles = await prisma.aisle.findMany({
