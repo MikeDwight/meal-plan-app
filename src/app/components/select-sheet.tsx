@@ -29,6 +29,26 @@ function useIsMobile() {
   return mobile;
 }
 
+function useKeyboardAwareViewport(active: boolean) {
+  const [vp, setVp] = useState<{ height: number; bottom: number } | null>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!active || !vv) return;
+    const update = () => setVp({
+      height: vv.height,
+      bottom: Math.max(0, window.innerHeight - vv.height - vv.offsetTop),
+    });
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+    };
+  }, [active]);
+  return vp;
+}
+
 export function SelectSheet({
   value,
   onChange,
@@ -47,6 +67,7 @@ export function SelectSheet({
   const [search, setSearch] = useState(autoOpen ? value : "");
   const [creating, setCreating] = useState(false);
   const blurRef = useRef<NodeJS.Timeout | null>(null);
+  const viewport = useKeyboardAwareViewport(open && useSheet);
 
   // Prevent body scroll when sheet is open
   useEffect(() => {
@@ -127,12 +148,13 @@ export function SelectSheet({
               style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.45)", zIndex: 200 }}
             />
             <div style={{
-              position: "fixed", bottom: 0, left: 0, right: 0,
+              position: "fixed", bottom: viewport?.bottom ?? 0, left: 0, right: 0,
               background: "#fff",
               borderRadius: "1.25rem 1.25rem 0 0",
               padding: "0.75rem 1rem 2rem",
               zIndex: 201,
-              maxHeight: "75vh",
+              height: viewport ? Math.min(viewport.height - 16, window.innerHeight * 0.75) : "75vh",
+              boxSizing: "border-box",
               display: "flex",
               flexDirection: "column",
               boxShadow: "0 -4px 32px rgba(0,0,0,0.18)",
