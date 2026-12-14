@@ -290,7 +290,7 @@ function ShoppingItemRow({ item }: { item: ShoppingItemProps }) {
     await fetch(`/api/shoppingitem/${item.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ householdId: HOUSEHOLD_ID, status: item.status, quantity: qty }),
+      body: JSON.stringify({ householdId: HOUSEHOLD_ID, quantity: qty }),
     });
     router.refresh();
   }
@@ -308,7 +308,7 @@ function ShoppingItemRow({ item }: { item: ShoppingItemProps }) {
     await fetch(`/api/shoppingitem/${item.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ householdId: HOUSEHOLD_ID, status: item.status, unitId }),
+      body: JSON.stringify({ householdId: HOUSEHOLD_ID, unitId }),
     });
     router.refresh();
   }
@@ -317,7 +317,7 @@ function ShoppingItemRow({ item }: { item: ShoppingItemProps }) {
     await fetch(`/api/shoppingitem/${item.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ householdId: HOUSEHOLD_ID, status: item.status, comment }),
+      body: JSON.stringify({ householdId: HOUSEHOLD_ID, comment }),
     });
     router.refresh();
   }

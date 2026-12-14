@@ -20,7 +20,7 @@ export function ToggleItemButton({
     await fetch(`/api/shoppingitem/${itemId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ householdId }),
+      body: JSON.stringify({ householdId, status: isDone ? "TODO" : "DONE" }),
     });
     startTransition(() => router.refresh());
   }

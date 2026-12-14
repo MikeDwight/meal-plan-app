@@ -633,7 +633,7 @@ function TransitionRow({ item }: { item: TransitionItemProps }) {
     await fetch(`/api/transitionitem/${item.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ householdId: HOUSEHOLD_ID }),
+      body: JSON.stringify({ householdId: HOUSEHOLD_ID, status: isDone ? "TODO" : "DONE" }),
     });
     startToggleTransition(() => router.refresh());
   }
@@ -661,7 +661,7 @@ function TransitionRow({ item }: { item: TransitionItemProps }) {
     await fetch(`/api/transitionitem/${item.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ householdId: HOUSEHOLD_ID, status: item.status, quantity: qty }),
+      body: JSON.stringify({ householdId: HOUSEHOLD_ID, quantity: qty }),
     });
     router.refresh();
   }
@@ -670,7 +670,7 @@ function TransitionRow({ item }: { item: TransitionItemProps }) {
     await fetch(`/api/transitionitem/${item.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ householdId: HOUSEHOLD_ID, status: item.status, comment }),
+      body: JSON.stringify({ householdId: HOUSEHOLD_ID, comment }),
     });
     router.refresh();
   }
@@ -755,7 +755,7 @@ function TransitionRow({ item }: { item: TransitionItemProps }) {
               await fetch(`/api/transitionitem/${item.id}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ householdId: HOUSEHOLD_ID, status: item.status, unitId }),
+                body: JSON.stringify({ householdId: HOUSEHOLD_ID, unitId }),
               });
               router.refresh();
             }}

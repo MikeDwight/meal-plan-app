@@ -44,7 +44,8 @@ const PatchSchema = z.object({
     .union([z.number(), z.string()])
     .nullish()
     .transform((v) => {
-      if (v === null || v === undefined) return null;
+      if (v === undefined) return undefined;
+      if (v === null) return null;
       const n = Number(v);
       if (Number.isNaN(n)) return null;
       return n;
@@ -98,15 +99,16 @@ export async function PATCH(
       );
     }
 
+    const isPureToggle = Object.values(fields).every((v) => v === undefined);
     const newStatus =
-      explicitStatus ?? (item.status === "TODO" ? "DONE" : "TODO");
+      explicitStatus ?? (isPureToggle ? (item.status === "TODO" ? "DONE" : "TODO") : item.status);
 
     const updateData: Record<string, unknown> = { status: newStatus };
 
     if ("label" in fields && fields.label !== undefined) {
       updateData.label = fields.label;
     }
-    if ("quantity" in fields) {
+    if ("quantity" in fields && fields.quantity !== undefined) {
       updateData.quantity = fields.quantity;
     }
     if ("unitId" in fields) {

@@ -1,5 +1,6 @@
 import type { GetShoppingListResponse, ShoppingItemRow } from "@/lib/shoppinglist/types";
 import { ShoppingListClient } from "./shopping-list-client";
+import { AutoRefresh } from "./auto-refresh";
 import type { AisleGroup } from "./shopping-list-client";
 import { TransitionListClient } from "./transition-list-client";
 import type { TransitionItemProps } from "./transition-list-client";
@@ -86,6 +87,7 @@ export default async function ShoppingPage() {
 
   return (
     <main>
+      <AutoRefresh />
       <div style={{ padding: "2rem 0 1.25rem" }}>
         <h1 style={{ fontSize: "1.75rem", fontWeight: 700, margin: "0 0 0.25rem", color: "#0f172a" }}>Liste de courses</h1>
         <p style={{ color: "#94a3b8", fontWeight: 500, margin: 0, fontSize: "0.8rem" }}>
