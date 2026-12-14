@@ -113,6 +113,7 @@ export function IngredientsClient({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [noUnitOnly, setNoUnitOnly] = useState(false);
 
   // New ingredient form
   const [showNew, setShowNew] = useState(false);
@@ -124,8 +125,9 @@ export function IngredientsClient({
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
 
+  const noUnitCount = ingredients.filter((i) => !i.defaultUnitId).length;
   const filtered = ingredients.filter((i) =>
-    i.name.toLowerCase().includes(search.toLowerCase())
+    i.name.toLowerCase().includes(search.toLowerCase()) && (!noUnitOnly || !i.defaultUnitId)
   );
 
   function startEdit(item: IngredientRow) {
@@ -299,6 +301,17 @@ export function IngredientsClient({
           style={{ width: "100%", padding: "0.75rem 1rem 0.75rem 2.75rem", border: "none", borderRadius: "0.75rem", fontSize: "0.9rem", background: "#fff", boxShadow: "0 4px 20px -2px rgba(71,235,191,0.1)", outline: "none", boxSizing: "border-box" }}
         />
       </div>
+
+      {noUnitCount > 0 && (
+        <button
+          type="button"
+          onClick={() => setNoUnitOnly((v) => !v)}
+          style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", marginTop: "-0.5rem", marginBottom: "1.25rem", padding: "0.375rem 0.75rem", borderRadius: "999px", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer", border: noUnitOnly ? "1px solid #f59e0b" : "1px solid #e2e8f0", background: noUnitOnly ? "#fef3c7" : "#fff", color: noUnitOnly ? "#92400e" : "#64748b" }}
+        >
+          <span className="material-symbols-outlined" style={{ fontSize: "1rem" }}>{noUnitOnly ? "close" : "filter_list"}</span>
+          Sans unité ({noUnitCount})
+        </button>
+      )}
 
       {/* New ingredient form */}
       {showNew && (

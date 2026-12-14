@@ -150,7 +150,7 @@ export function UnitsClient({ initialUnits }: { initialUnits: UnitRow[] }) {
                   <>
                     <button type="button" onClick={() => handleDelete(unit.id)}
                       style={{ background: "none", border: "none", color: "#dc2626", fontWeight: 700, fontSize: "0.875rem", cursor: "pointer", padding: 0 }}>
-                      Confirmer
+                      {unit.usageCount > 0 ? `Confirmer (${unit.usageCount} passe${unit.usageCount > 1 ? "nt" : ""} sans unité)` : "Confirmer"}
                     </button>
                     <button type="button" onClick={() => setDeletingId(null)}
                       style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "0.875rem", cursor: "pointer", padding: 0 }}>

@@ -61,23 +61,6 @@ export async function DELETE(
       return NextResponse.json({ error: "Unité introuvable" }, { status: 404 });
     }
 
-    const [ingredients, recipeIngredients, pantryItems, shoppingItems, transitionItems] =
-      await Promise.all([
-        prisma.ingredient.count({ where: { defaultUnitId: id } }),
-        prisma.recipeIngredient.count({ where: { unitId: id } }),
-        prisma.pantryItem.count({ where: { unitId: id } }),
-        prisma.shoppingItem.count({ where: { unitId: id } }),
-        prisma.transitionItem.count({ where: { unitId: id } }),
-      ]);
-
-    const total = ingredients + recipeIngredients + pantryItems + shoppingItems + transitionItems;
-    if (total > 0) {
-      return NextResponse.json(
-        { error: `Unité utilisée (${total} référence${total > 1 ? "s" : ""}) — modifiez-la plutôt que de la supprimer` },
-        { status: 409 }
-      );
-    }
-
     await prisma.unit.delete({ where: { id } });
     return new NextResponse(null, { status: 204 });
   } catch (error) {
