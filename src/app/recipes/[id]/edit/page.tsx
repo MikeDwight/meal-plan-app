@@ -27,7 +27,7 @@ export default async function RecipeEditPage({
         },
       },
     }),
-    prisma.tag.findMany({ where: { householdId: HOUSEHOLD_ID }, orderBy: { name: "asc" } }),
+    prisma.tag.findMany({ where: { householdId: HOUSEHOLD_ID }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
     prisma.unit.findMany({ where: { householdId: HOUSEHOLD_ID }, orderBy: { abbr: "asc" } }),
     prisma.aisle.findMany({ where: { householdId: HOUSEHOLD_ID }, orderBy: { sortOrder: "asc" } }),
   ]);

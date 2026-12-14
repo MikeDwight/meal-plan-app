@@ -4,7 +4,7 @@ import { useState, useCallback, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getCurrentMondayString, addWeeks } from "@/lib/mealplan/utils";
-import { useTagStyle } from "../components/tag-colors";
+import { useSortTags, useTagStyle } from "../components/tag-colors";
 
 const HOUSEHOLD_ID = "home-household";
 
@@ -21,6 +21,7 @@ const LAST_VIEWED_KEY = "recipes:lastViewedId";
 
 export function RecipeList({ recipes }: { recipes: RecipeRow[] }) {
   const getTagColor = useTagStyle();
+  const sortTags = useSortTags();
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [addingRecipeId, setAddingRecipeId] = useState<string | null>(null);
@@ -239,7 +240,7 @@ export function RecipeList({ recipes }: { recipes: RecipeRow[] }) {
               {/* Tags */}
               {recipe.tags.length > 0 && (
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "0.375rem" }}>
-                  {recipe.tags.map((tag) => {
+                  {sortTags(recipe.tags).map((tag) => {
                     const { bg, text } = getTagColor(tag);
                     return (
                       <span

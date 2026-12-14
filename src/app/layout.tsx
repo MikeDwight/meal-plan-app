@@ -12,17 +12,20 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-async function loadTagColors(): Promise<Record<string, string>> {
+async function loadTags() {
   try {
-    const tags = await prisma.tag.findMany({ where: { householdId: "home-household" }, select: { name: true, color: true } });
-    return Object.fromEntries(tags.map((t) => [t.name, t.color]));
+    return await prisma.tag.findMany({
+      where: { householdId: "home-household" },
+      select: { name: true, color: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    });
   } catch {
-    return {};
+    return [];
   }
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const tagColors = await loadTagColors();
+  const tags = await loadTags();
   return (
     <html lang="fr">
       <head>
@@ -36,7 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body className="bg-bg-light text-slate-900 min-h-screen flex flex-col">
-        <TagColorsProvider colors={tagColors}>
+        <TagColorsProvider tags={tags}>
         <header className="hidden md:block sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-primary/10">
           <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
             <div className="flex items-center gap-2">

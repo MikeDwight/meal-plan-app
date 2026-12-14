@@ -55,7 +55,7 @@ export default async function RecipeDetailPage({
   const recipe = await prisma.recipe.findUnique({
     where: { id },
     include: {
-      tags: { select: { tag: { select: { name: true, color: true } } } },
+      tags: { select: { tag: { select: { name: true, color: true, sortOrder: true } } }, orderBy: { tag: { sortOrder: "asc" } } },
       ingredients: {
         include: {
           ingredient: { select: { name: true } },
