@@ -114,6 +114,7 @@ export function IngredientsClient({
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [noUnitOnly, setNoUnitOnly] = useState(false);
+  const [noAisleOnly, setNoAisleOnly] = useState(false);
 
   // New ingredient form
   const [showNew, setShowNew] = useState(false);
@@ -126,8 +127,9 @@ export function IngredientsClient({
   const [createError, setCreateError] = useState<string | null>(null);
 
   const noUnitCount = ingredients.filter((i) => !i.defaultUnitId).length;
+  const noAisleCount = ingredients.filter((i) => !i.defaultAisleId).length;
   const filtered = ingredients.filter((i) =>
-    i.name.toLowerCase().includes(search.toLowerCase()) && (!noUnitOnly || !i.defaultUnitId)
+    i.name.toLowerCase().includes(search.toLowerCase()) && (!noUnitOnly || !i.defaultUnitId) && (!noAisleOnly || !i.defaultAisleId)
   );
 
   function startEdit(item: IngredientRow) {
@@ -302,15 +304,29 @@ export function IngredientsClient({
         />
       </div>
 
-      {noUnitCount > 0 && (
-        <button
-          type="button"
-          onClick={() => setNoUnitOnly((v) => !v)}
-          style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", marginTop: "-0.5rem", marginBottom: "1.25rem", padding: "0.375rem 0.75rem", borderRadius: "999px", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer", border: noUnitOnly ? "1px solid #f59e0b" : "1px solid #e2e8f0", background: noUnitOnly ? "#fef3c7" : "#fff", color: noUnitOnly ? "#92400e" : "#64748b" }}
-        >
-          <span className="material-symbols-outlined" style={{ fontSize: "1rem" }}>{noUnitOnly ? "close" : "filter_list"}</span>
-          Sans unité ({noUnitCount})
-        </button>
+      {(noUnitCount > 0 || noAisleCount > 0) && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginTop: "-0.5rem", marginBottom: "1.25rem" }}>
+          {noUnitCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setNoUnitOnly((v) => !v)}
+              style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", padding: "0.375rem 0.75rem", borderRadius: "999px", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer", border: noUnitOnly ? "1px solid #f59e0b" : "1px solid #e2e8f0", background: noUnitOnly ? "#fef3c7" : "#fff", color: noUnitOnly ? "#92400e" : "#64748b" }}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: "1rem" }}>{noUnitOnly ? "close" : "filter_list"}</span>
+              Sans unité ({noUnitCount})
+            </button>
+          )}
+          {noAisleCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setNoAisleOnly((v) => !v)}
+              style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem", padding: "0.375rem 0.75rem", borderRadius: "999px", fontSize: "0.8rem", fontWeight: 600, cursor: "pointer", border: noAisleOnly ? "1px solid #f59e0b" : "1px solid #e2e8f0", background: noAisleOnly ? "#fef3c7" : "#fff", color: noAisleOnly ? "#92400e" : "#64748b" }}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: "1rem" }}>{noAisleOnly ? "close" : "filter_list"}</span>
+              Sans rayon ({noAisleCount})
+            </button>
+          )}
+        </div>
       )}
 
       {/* New ingredient form */}

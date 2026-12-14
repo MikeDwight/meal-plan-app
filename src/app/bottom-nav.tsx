@@ -40,6 +40,24 @@ export function BottomNav() {
             <span className="material-symbols-outlined text-xl" style={{ color: "#47ebbf" }}>straighten</span>
             <span className="text-sm font-medium text-slate-700">Unités</span>
           </Link>
+          <div className="border-t border-slate-100" />
+          <Link
+            href="/aisles"
+            onClick={() => setPlusOpen(false)}
+            className="flex items-center gap-3 px-5 py-3.5 hover:bg-primary/5 transition-colors"
+          >
+            <span className="material-symbols-outlined text-xl" style={{ color: "#47ebbf" }}>storefront</span>
+            <span className="text-sm font-medium text-slate-700">Rayons</span>
+          </Link>
+          <div className="border-t border-slate-100" />
+          <Link
+            href="/tags"
+            onClick={() => setPlusOpen(false)}
+            className="flex items-center gap-3 px-5 py-3.5 hover:bg-primary/5 transition-colors"
+          >
+            <span className="material-symbols-outlined text-xl" style={{ color: "#47ebbf" }}>sell</span>
+            <span className="text-sm font-medium text-slate-700">Tags</span>
+          </Link>
         </div>
       )}
 
