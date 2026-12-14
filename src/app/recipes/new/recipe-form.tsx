@@ -2,11 +2,12 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useTagStyle } from "../../components/tag-colors";
 import { FieldAutocomplete } from "../field-autocomplete";
 
 const HOUSEHOLD_ID = "home-household";
 
-interface Tag { id: string; name: string; }
+interface Tag { id: string; name: string; color?: string; }
 interface Unit { id: string; name: string; abbr: string; }
 interface Aisle { id: string; name: string; }
 interface Ingredient { id: string; name: string; defaultUnitId: string | null; defaultAisleId: string | null; }
@@ -69,6 +70,7 @@ const sectionHeaderStyle = (icon: string, label: string) => (
 
 export function RecipeForm() {
   const router = useRouter();
+  const getTagColor = useTagStyle();
 
   const [title, setTitle] = useState("");
   const [servings, setServings] = useState<string>("");
@@ -588,9 +590,9 @@ export function RecipeForm() {
             <label style={labelStyle}>Tags</label>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.375rem", padding: "0.625rem", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "0.625rem", minHeight: "3rem", alignItems: "center" }}>
               {selectedTags.map((tag) => (
-                <span key={tag.id} style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", padding: "0.2rem 0.625rem", background: "rgba(71,235,191,0.2)", color: "#0f766e", borderRadius: "999px", fontSize: "0.8rem", fontWeight: 600 }}>
+                <span key={tag.id} style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", padding: "0.2rem 0.625rem", background: getTagColor(tag.name, tag.color).bg, color: getTagColor(tag.name, tag.color).text, borderRadius: "999px", fontSize: "0.8rem", fontWeight: 600 }}>
                   {tag.name}
-                  <button type="button" onClick={() => removeTag(tag.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#0f766e", padding: 0, lineHeight: 1, display: "flex" }}>
+                  <button type="button" onClick={() => removeTag(tag.id)} style={{ background: "none", border: "none", cursor: "pointer", color: getTagColor(tag.name, tag.color).text, padding: 0, lineHeight: 1, display: "flex" }}>
                     <span className="material-symbols-outlined" style={{ fontSize: "0.85rem" }}>close</span>
                   </button>
                 </span>

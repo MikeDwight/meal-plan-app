@@ -135,6 +135,7 @@ model Tag {
   id          String   @id @default(cuid())
   householdId String
   name        String
+  color       String   @default("gray")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

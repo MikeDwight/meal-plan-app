@@ -11,6 +11,7 @@ export default async function TagsPage() {
     select: {
       id: true,
       name: true,
+      color: true,
       _count: { select: { recipes: true } },
     },
     orderBy: { name: "asc" },
@@ -19,6 +20,7 @@ export default async function TagsPage() {
   const rows = tags.map((t) => ({
     id: t.id,
     name: t.name,
+    color: t.color,
     usageCount: t._count.recipes,
   }));
 

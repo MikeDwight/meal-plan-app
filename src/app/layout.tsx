@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BottomNav } from "./bottom-nav";
+import { TagColorsProvider } from "./components/tag-colors";
+import { prisma } from "@/lib/prisma";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,7 +10,19 @@ export const metadata: Metadata = {
   description: "Application de planification de repas",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export const dynamic = "force-dynamic";
+
+async function loadTagColors(): Promise<Record<string, string>> {
+  try {
+    const tags = await prisma.tag.findMany({ where: { householdId: "home-household" }, select: { name: true, color: true } });
+    return Object.fromEntries(tags.map((t) => [t.name, t.color]));
+  } catch {
+    return {};
+  }
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const tagColors = await loadTagColors();
   return (
     <html lang="fr">
       <head>
@@ -22,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="bg-bg-light text-slate-900 min-h-screen flex flex-col">
+        <TagColorsProvider colors={tagColors}>
         <header className="hidden md:block sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-primary/10">
           <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -51,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
 
         <BottomNav />
+        </TagColorsProvider>
       </body>
     </html>
   );

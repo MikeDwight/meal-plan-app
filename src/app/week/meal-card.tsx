@@ -2,17 +2,8 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { useTagStyle } from "../components/tag-colors";
 
-const TAG_PALETTE = [
-  { bg: "#fef9c3", text: "#854d0e" }, // jaune
-  { bg: "#f3e8ff", text: "#6b21a8" }, // violet
-  { bg: "#d1fae5", text: "#065f46" }, // menthe
-];
-
-function getTagColor(tag: string) {
-  const idx = [...tag].reduce((acc, c) => acc + c.charCodeAt(0), 0) % TAG_PALETTE.length;
-  return TAG_PALETTE[idx];
-}
 
 interface MealCardProps {
   position: number;
@@ -24,6 +15,7 @@ interface MealCardProps {
 }
 
 export function MealCard({ position, recipe, weekStart, onReplace, onDelete, isDeleting }: MealCardProps) {
+  const getTagColor = useTagStyle();
   const [menuOpen, setMenuOpen] = useState(false);
   const from = encodeURIComponent(`/week?weekStart=${weekStart}`);
   const menuRef = useRef<HTMLDivElement>(null);

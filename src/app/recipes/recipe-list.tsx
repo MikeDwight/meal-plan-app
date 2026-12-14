@@ -4,21 +4,10 @@ import { useState, useCallback, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getCurrentMondayString, addWeeks } from "@/lib/mealplan/utils";
+import { useTagStyle } from "../components/tag-colors";
 
 const HOUSEHOLD_ID = "home-household";
 
-const TAG_PALETTE = [
-  { bg: "rgba(71,235,191,0.2)", text: "#0f766e" },
-  { bg: "rgba(186,230,253,0.6)", text: "#0369a1" },
-  { bg: "rgba(254,240,138,0.6)", text: "#854d0e" },
-  { bg: "rgba(251,207,232,0.6)", text: "#9d174d" },
-  { bg: "rgba(221,214,254,0.6)", text: "#5b21b6" },
-];
-
-function getTagColor(tag: string) {
-  const idx = [...tag].reduce((acc, c) => acc + c.charCodeAt(0), 0) % TAG_PALETTE.length;
-  return TAG_PALETTE[idx];
-}
 
 interface RecipeRow {
   id: string;
@@ -31,6 +20,7 @@ interface RecipeRow {
 const LAST_VIEWED_KEY = "recipes:lastViewedId";
 
 export function RecipeList({ recipes }: { recipes: RecipeRow[] }) {
+  const getTagColor = useTagStyle();
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [addingRecipeId, setAddingRecipeId] = useState<string | null>(null);

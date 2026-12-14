@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { TAG_COLOR_NAMES, type TagColor } from "@/lib/tag-colors";
 
-const patchSchema = z.object({
-  name: z.string().trim().min(1),
-});
+const patchSchema = z
+  .object({
+    name: z.string().trim().min(1).optional(),
+    color: z.enum(TAG_COLOR_NAMES as [TagColor, ...TagColor[]]).optional(),
+  })
+  .refine((d) => d.name !== undefined || d.color !== undefined);
 
 export async function PATCH(
   request: NextRequest,
@@ -22,8 +26,8 @@ export async function PATCH(
       return NextResponse.json({ error: "Tag introuvable" }, { status: 404 });
     }
 
-    const { name } = parsed.data;
-    if (name !== tag.name) {
+    const { name, color } = parsed.data;
+    if (name !== undefined && name !== tag.name) {
       const conflict = await prisma.tag.findUnique({
         where: { householdId_name: { householdId: tag.householdId, name } },
       });
@@ -34,8 +38,8 @@ export async function PATCH(
 
     const updated = await prisma.tag.update({
       where: { id },
-      data: { name },
-      select: { id: true, name: true },
+      data: { name, color },
+      select: { id: true, name: true, color: true },
     });
     return NextResponse.json(updated);
   } catch (error) {

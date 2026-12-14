@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useTagStyle } from "../components/tag-colors";
 import type { GetPoolResponse, PoolRecipeResponse } from "@/app/api/mealplan/pool/route";
 
 interface PoolSectionProps {
@@ -16,6 +17,7 @@ export function PoolSection({
   currentMealCount,
 }: PoolSectionProps) {
   const router = useRouter();
+  const getTagColor = useTagStyle();
   const [recipes, setRecipes] = useState<PoolRecipeResponse[]>([]);
   const [count, setCount] = useState(5);
   const [loading, setLoading] = useState(false);
@@ -214,15 +216,6 @@ export function PoolSection({
         <div style={{ display: "flex", gap: "0.75rem", overflowX: "auto", paddingBottom: "0.5rem" }}>
           {recipes.map((recipe) => {
             const isAdding = addingRecipeId === recipe.recipeId;
-            const TAG_PALETTE = [
-              { bg: "#fef9c3", text: "#854d0e" },
-              { bg: "#f3e8ff", text: "#6b21a8" },
-              { bg: "#d1fae5", text: "#065f46" },
-            ];
-            function getTagColor(tag: string) {
-              const idx = [...tag].reduce((acc, c) => acc + c.charCodeAt(0), 0) % TAG_PALETTE.length;
-              return TAG_PALETTE[idx];
-            }
             return (
               <div
                 key={recipe.id}

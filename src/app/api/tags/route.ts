@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { TAG_COLOR_NAMES, randomTagColor, type TagColor } from "@/lib/tag-colors";
 
 export async function GET(request: NextRequest) {
   try {
@@ -18,6 +19,7 @@ export async function GET(request: NextRequest) {
       select: {
         id: true,
         name: true,
+        color: true,
       },
       orderBy: { name: "asc" },
     });
@@ -35,6 +37,7 @@ export async function GET(request: NextRequest) {
 const CreateTagSchema = z.object({
   householdId: z.string().min(1),
   name: z.string().min(1),
+  color: z.enum(TAG_COLOR_NAMES as [TagColor, ...TagColor[]]).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -44,12 +47,12 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json({ error: "Validation error" }, { status: 400 });
     }
-    const { householdId, name } = parsed.data;
+    const { householdId, name, color } = parsed.data;
     const tag = await prisma.tag.upsert({
       where: { householdId_name: { householdId, name } },
       update: {},
-      create: { householdId, name },
-      select: { id: true, name: true },
+      create: { householdId, name, color: color ?? randomTagColor() },
+      select: { id: true, name: true, color: true },
     });
     return NextResponse.json(tag, { status: 201 });
   } catch (error) {

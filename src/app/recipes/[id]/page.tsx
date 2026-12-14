@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { getTagStyle } from "@/lib/tag-colors";
 import { RecipeActions } from "./recipe-actions";
 import { AddToWeekButton } from "./add-to-week-button";
 import { BackLink } from "./back-link";
@@ -9,18 +10,6 @@ export const dynamic = "force-dynamic";
 
 const HOUSEHOLD_ID = "home-household";
 
-const TAG_PALETTE = [
-  { bg: "rgba(71,235,191,0.2)", text: "#0f766e", border: "rgba(71,235,191,0.3)" },
-  { bg: "#dbeafe", text: "#1d4ed8", border: "#bfdbfe" },
-  { bg: "#ffedd5", text: "#c2410c", border: "#fed7aa" },
-  { bg: "#fce7f3", text: "#9d174d", border: "#fbcfe8" },
-  { bg: "#ede9fe", text: "#5b21b6", border: "#ddd6fe" },
-];
-
-function getTagColor(tag: string) {
-  const idx = [...tag].reduce((acc, c) => acc + c.charCodeAt(0), 0) % TAG_PALETTE.length;
-  return TAG_PALETTE[idx];
-}
 
 function SectionTitle({ children, count }: { children: React.ReactNode; count?: number }) {
   return (
@@ -66,7 +55,7 @@ export default async function RecipeDetailPage({
   const recipe = await prisma.recipe.findUnique({
     where: { id },
     include: {
-      tags: { select: { tag: { select: { name: true } } } },
+      tags: { select: { tag: { select: { name: true, color: true } } } },
       ingredients: {
         include: {
           ingredient: { select: { name: true } },
@@ -80,7 +69,7 @@ export default async function RecipeDetailPage({
     notFound();
   }
 
-  const tags = recipe.tags.map((rt) => rt.tag.name);
+  const tags = recipe.tags.map((rt) => rt.tag);
   const sortedIngredients = [...recipe.ingredients].sort((a, b) =>
     a.ingredient.name.localeCompare(b.ingredient.name, "fr")
   );
@@ -99,10 +88,10 @@ export default async function RecipeDetailPage({
       {tags.length > 0 && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "1.5rem" }}>
           {tags.map((tag) => {
-            const { bg, text, border } = getTagColor(tag);
+            const { bg, text, border } = getTagStyle(tag.color);
             return (
               <span
-                key={tag}
+                key={tag.name}
                 style={{
                   padding: "0.25rem 0.75rem",
                   background: bg,
@@ -115,7 +104,7 @@ export default async function RecipeDetailPage({
                   letterSpacing: "0.05em",
                 }}
               >
-                {tag}
+                {tag.name}
               </span>
             );
           })}
